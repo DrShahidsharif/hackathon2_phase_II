@@ -1,55 +1,44 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Todo Full-Stack Web Application Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Spec-Driven Development
+All implementations must be based on formal specifications using Claude Code and Spec-Kit Plus. No manual coding is allowed; all development follows the Write spec → Generate plan → Break into tasks → Implement workflow.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. RESTful Standards Compliance
+Strict adherence to HTTP methods and status codes for all API endpoints. All endpoints must follow RESTful conventions with proper GET, POST, PUT, DELETE, and PATCH operations implemented consistently.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Type Safety Through SQLModel
+Full use of SQLModel for unified Schema/ORM definitions across all database interactions. All data models must be strongly typed with proper validation and relationship mapping.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Security-First Architecture
+Authentication and authorization must be implemented using Better Auth with JWT tokens. All API endpoints require valid JWT tokens and enforce user isolation through {user_id} path parameters.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Full-Stack Integration
+Seamless integration between Next.js frontend and FastAPI backend with consistent data flow. All API calls must include proper JWT token headers and handle authentication errors gracefully.
 
-### [PRINCIPLE_6_NAME]
+### VI. Multi-Tenancy by Design
+Every API endpoint must include {user_id} in the path to ensure proper user data isolation. All database queries must be filtered by the authenticated user's ID to prevent unauthorized data access.
 
+## Technology Stack Requirements
 
-[PRINCIPLE__DESCRIPTION]
+- Frontend: Next.js 16+ (App Router) with responsive design
+- Backend: Python FastAPI with async support
+- ORM: SQLModel with Neon Serverless PostgreSQL
+- Authentication: Better Auth with JWT integration
+- Database: Neon Serverless PostgreSQL with environment variable connections
+- API: RESTful endpoints with proper error handling and documentation
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Development Workflow
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
-
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- All endpoints must include {user_id} in the path for user isolation
+- Response format: JSON only for all API communications
+- Environment variables: NEON_DATABASE_URL for database connection, BETTER_AUTH_SECRET for JWT signing
+- API endpoints must implement: GET /api/{user_id}/tasks, POST /api/{user_id}/tasks, GET /api/{user_id}/tasks/{id}, PUT /api/{user_id}/tasks/{id}, DELETE /api/{user_id}/tasks/{id}, PATCH /api/{user_id}/tasks/{id}/complete
+- All endpoints must require valid JWT tokens and return 401 Unauthorized for invalid requests
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+All implementations must follow the Agentic Dev Stack workflow and achieve zero manual code edits. All changes must be agent-generated via Claude Code. Code quality must maintain PEP 8 compliance with descriptive docstrings. Auto-generated OpenAPI documentation must be fully annotated for all endpoints.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-01-09 | **Last Amended**: 2026-01-09
