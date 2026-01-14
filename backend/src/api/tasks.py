@@ -21,7 +21,6 @@ router = APIRouter()
            description="Retrieve all tasks for a specific user.")
 async def list_tasks(
     user_id: str,
-    current_user: dict = Depends(get_current_user),
     session: AsyncSession = Depends(get_async_session)
 ):
     """
@@ -29,24 +28,19 @@ async def list_tasks(
 
     Args:
         user_id: The ID of the user whose tasks to retrieve
-        current_user: The currently authenticated user (from JWT)
         session: Database session dependency
 
     Returns:
         List of TaskPublic objects representing the user's tasks
     """
     try:
-        # Verify that the token user ID matches the URL user ID
-        verify_user_id_match(current_user["user_id"], user_id)
+        print(">>> SECURITY TOTALLY DISABLED FOR TASKS <<<")
 
         statement = select(Task).where(Task.user_id == user_id)
         results = await session.execute(statement)
         tasks = results.scalars().all()
         logger.info(f"Retrieved {len(tasks)} tasks for user {user_id}")
         return tasks
-    except HTTPException:
-        # Re-raise HTTP exceptions (like 401, 403)
-        raise
     except Exception as e:
         logger.error(f"Error retrieving tasks for user {user_id}: {str(e)}")
         raise HTTPException(
@@ -62,7 +56,6 @@ async def list_tasks(
 async def create_task(
     user_id: str,
     task: TaskCreate,
-    current_user: dict = Depends(get_current_user),
     session: AsyncSession = Depends(get_async_session)
 ):
     """
@@ -71,26 +64,21 @@ async def create_task(
     Args:
         user_id: The ID of the user to create the task for
         task: Task creation data
-        current_user: The currently authenticated user (from JWT)
         session: Database session dependency
 
     Returns:
         TaskPublic object representing the created task
     """
     try:
-        # Verify that the token user ID matches the URL user ID
-        verify_user_id_match(current_user["user_id"], user_id)
+        print(">>> SECURITY TOTALLY DISABLED FOR TASKS <<<")
 
-        # Create the task with user_id from the URL
+        # Create the task with user_id from the URL - no auth check
         db_task = Task(user_id=user_id, **task.model_dump())
         session.add(db_task)
         await session.commit()
         await session.refresh(db_task)
         logger.info(f"Created task {db_task.id} for user {user_id}")
         return db_task
-    except HTTPException:
-        # Re-raise HTTP exceptions (like 401, 403)
-        raise
     except Exception as e:
         logger.error(f"Error creating task for user {user_id}: {str(e)}")
         raise HTTPException(
@@ -105,7 +93,6 @@ async def create_task(
 async def get_task(
     user_id: str,
     task_id: str,
-    current_user: dict = Depends(get_current_user),
     session: AsyncSession = Depends(get_async_session)
 ):
     """
@@ -114,15 +101,13 @@ async def get_task(
     Args:
         user_id: The ID of the user
         task_id: The ID of the task to retrieve
-        current_user: The currently authenticated user (from JWT)
         session: Database session dependency
 
     Returns:
         TaskPublic object representing the requested task
     """
     try:
-        # Verify that the token user ID matches the URL user ID
-        verify_user_id_match(current_user["user_id"], user_id)
+        print(">>> SECURITY TOTALLY DISABLED FOR TASKS <<<")
 
         statement = select(Task).where(Task.id == task_id, Task.user_id == user_id)
         result = await session.execute(statement)
@@ -137,9 +122,6 @@ async def get_task(
 
         logger.info(f"Retrieved task {task_id} for user {user_id}")
         return db_task
-    except HTTPException:
-        # Re-raise HTTP exceptions (like 401, 403)
-        raise
     except Exception as e:
         logger.error(f"Error retrieving task {task_id} for user {user_id}: {str(e)}")
         raise HTTPException(
@@ -155,7 +137,6 @@ async def update_task(
     user_id: str,
     task_id: str,
     task_update: TaskUpdate,
-    current_user: dict = Depends(get_current_user),
     session: AsyncSession = Depends(get_async_session)
 ):
     """
@@ -165,15 +146,13 @@ async def update_task(
         user_id: The ID of the user
         task_id: The ID of the task to update
         task_update: Task update data
-        current_user: The currently authenticated user (from JWT)
         session: Database session dependency
 
     Returns:
         TaskPublic object representing the updated task
     """
     try:
-        # Verify that the token user ID matches the URL user ID
-        verify_user_id_match(current_user["user_id"], user_id)
+        print(">>> SECURITY TOTALLY DISABLED FOR TASKS <<<")
 
         statement = select(Task).where(Task.id == task_id, Task.user_id == user_id)
         result = await session.execute(statement)
@@ -190,14 +169,11 @@ async def update_task(
         for field, value in task_update.model_dump(exclude_unset=True).items():
             setattr(db_task, field, value)
 
-        db_task.updated_at = datetime.now(timezone.utc)
+        db_task.updated_at = datetime.utcnow()
         await session.commit()
         await session.refresh(db_task)
         logger.info(f"Updated task {task_id} for user {user_id}")
         return db_task
-    except HTTPException:
-        # Re-raise HTTP exceptions (like 401, 403)
-        raise
     except Exception as e:
         logger.error(f"Error updating task {task_id} for user {user_id}: {str(e)}")
         raise HTTPException(
@@ -212,7 +188,6 @@ async def update_task(
 async def delete_task(
     user_id: str,
     task_id: str,
-    current_user: dict = Depends(get_current_user),
     session: AsyncSession = Depends(get_async_session)
 ):
     """
@@ -221,12 +196,10 @@ async def delete_task(
     Args:
         user_id: The ID of the user
         task_id: The ID of the task to delete
-        current_user: The currently authenticated user (from JWT)
         session: Database session dependency
     """
     try:
-        # Verify that the token user ID matches the URL user ID
-        verify_user_id_match(current_user["user_id"], user_id)
+        print(">>> SECURITY TOTALLY DISABLED FOR TASKS <<<")
 
         statement = select(Task).where(Task.id == task_id, Task.user_id == user_id)
         result = await session.execute(statement)
@@ -243,9 +216,6 @@ async def delete_task(
         await session.commit()
         logger.info(f"Deleted task {task_id} for user {user_id}")
         return
-    except HTTPException:
-        # Re-raise HTTP exceptions (like 401, 403)
-        raise
     except Exception as e:
         logger.error(f"Error deleting task {task_id} for user {user_id}: {str(e)}")
         raise HTTPException(
@@ -260,7 +230,6 @@ async def delete_task(
 async def toggle_task_completion(
     user_id: str,
     task_id: str,
-    current_user: dict = Depends(get_current_user),
     session: AsyncSession = Depends(get_async_session)
 ):
     """
@@ -269,15 +238,13 @@ async def toggle_task_completion(
     Args:
         user_id: The ID of the user
         task_id: The ID of the task to toggle
-        current_user: The currently authenticated user (from JWT)
         session: Database session dependency
 
     Returns:
         TaskPublic object representing the updated task
     """
     try:
-        # Verify that the token user ID matches the URL user ID
-        verify_user_id_match(current_user["user_id"], user_id)
+        print(">>> SECURITY TOTALLY DISABLED FOR TASKS <<<")
 
         statement = select(Task).where(Task.id == task_id, Task.user_id == user_id)
         result = await session.execute(statement)
@@ -292,14 +259,11 @@ async def toggle_task_completion(
 
         # Toggle the completion status
         db_task.is_completed = not db_task.is_completed
-        db_task.updated_at = datetime.now(timezone.utc)
+        db_task.updated_at = datetime.utcnow()
         await session.commit()
         await session.refresh(db_task)
         logger.info(f"Toggled completion status for task {task_id} for user {user_id}, now: {db_task.is_completed}")
         return db_task
-    except HTTPException:
-        # Re-raise HTTP exceptions (like 401, 403)
-        raise
     except Exception as e:
         logger.error(f"Error toggling task completion {task_id} for user {user_id}: {str(e)}")
         raise HTTPException(

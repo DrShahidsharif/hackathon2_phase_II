@@ -15,12 +15,21 @@ DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./test.db")
 async_db_url = DATABASE_URL
 if "postgresql" in async_db_url and "+asyncpg" not in async_db_url:
     # Convert to async driver if using PostgreSQL
-    async_db_url = DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://").replace("postgres://", "postgresql+asyncpg://")
+    # For asyncpg, we need to handle SSL differently - remove incompatible parameters
+    clean_url = DATABASE_URL
+    if "?sslmode=require&channel_binding=require" in DATABASE_URL:
+        clean_url = DATABASE_URL.replace("?sslmode=require&channel_binding=require", "")
+    elif "&sslmode=require" in DATABASE_URL:
+        clean_url = DATABASE_URL.replace("&sslmode=require", "")
+    elif "?sslmode=require" in DATABASE_URL:
+        clean_url = DATABASE_URL.replace("?sslmode=require", "")
+
+    async_db_url = clean_url.replace("postgresql://", "postgresql+asyncpg://").replace("postgres://", "postgresql+asyncpg://")
 elif "sqlite" in async_db_url and "+aiosqlite" not in async_db_url:
     # Convert to async driver if using SQLite
     async_db_url = DATABASE_URL.replace("sqlite:///", "sqlite+aiosqlite:///")
 
-async_engine = create_async_engine(async_db_url)
+async_engine = create_async_engine(async_db_url, pool_pre_ping=True)
 
 # Async session maker
 AsyncSessionLocal = sessionmaker(
@@ -32,7 +41,7 @@ AsyncSessionLocal = sessionmaker(
 
 # For sync operations - use the original URL but remove async driver names
 sync_db_url = DATABASE_URL.replace("+asyncpg", "").replace("+aiosqlite", "")
-sync_engine = create_engine(sync_db_url)
+sync_engine = create_engine(sync_db_url, pool_pre_ping=True)
 
 async def get_async_session() -> AsyncGenerator[AsyncSession, None]:
     """Dependency to get async database session"""

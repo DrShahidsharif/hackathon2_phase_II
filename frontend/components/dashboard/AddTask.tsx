@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { taskApi } from '@/lib/api/api-client'
 
 interface Task {
@@ -25,6 +26,7 @@ export default function AddTask({ userId, onTaskAdded }: { userId: string, onTas
     setIsSubmitting(true)
 
     try {
+      console.log('AddTask - Calling createTask with userId:', userId, 'Type:', typeof userId);
       const newTask = await taskApi.createTask(userId, {
         title: inputValue,
         description: '',
@@ -51,22 +53,29 @@ export default function AddTask({ userId, onTaskAdded }: { userId: string, onTas
 
   return (
     <form onSubmit={handleSubmit} className="mb-6">
-      <div className="flex">
+      <div className="flex gap-2">
         <input
           type="text"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Add a new task..."
-          className="flex-1 min-w-0 block w-full px-3 py-2 rounded-l-md border border-gray-300 shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+          placeholder="Enter task title..."
+          className="flex-1 px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
           disabled={isSubmitting}
         />
         <button
           type="submit"
           disabled={isSubmitting || !inputValue.trim()}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-r-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2"
         >
-          {isSubmitting ? 'Adding...' : 'Add'}
+          {isSubmitting ? (
+            <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          ) : (
+            <>
+              <Plus size={18} />
+              <span>Add</span>
+            </>
+          )}
         </button>
       </div>
     </form>

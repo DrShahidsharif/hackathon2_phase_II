@@ -1,16 +1,57 @@
 'use client'
 
-import { signOut } from 'better-auth/client'
-import { useSession } from 'better-auth/react'
+import { useState, useEffect } from 'react';
+import { removeAccessToken } from '@/lib/auth-client';
+
+// Helper function to get user data from JWT token
+const getUserFromToken = () => {
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('access_token');
+    if (token) {
+      try {
+        // Decode JWT token to get user info
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+
+        const decoded = JSON.parse(jsonPayload);
+        return {
+          user: {
+            id: decoded.sub || decoded.user_id,
+            email: decoded.email,
+            name: decoded.name || decoded.username
+          }
+        };
+      } catch (error) {
+        console.error('Error decoding token:', error);
+        return null;
+      }
+    }
+  }
+  return null;
+};
 
 export default function Sidebar() {
-  const { data: session, isLoading } = useSession()
+  const [session, setSession] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const userData = getUserFromToken();
+    setSession(userData);
+    setIsLoading(false);
+  }, []);
 
   const handleSignOut = async () => {
     try {
-      await signOut()
+      // Remove the access token from localStorage
+      removeAccessToken();
+
+      // Redirect to login page
+      window.location.href = '/login';
     } catch (error) {
-      console.error('Error signing out:', error)
+      console.error('Error signing out:', error);
     }
   }
 

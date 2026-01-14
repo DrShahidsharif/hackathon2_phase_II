@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "frontend/**/*",
+      "use": "@vercel/next",
+      "config": {}
+    },
+    {
+      "src": "backend/src/main.py",
+      "use": "@vercel/python",
+      "config": {}
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/backend/src/main.py"
+    },
+    {
+      "src": "/auth/(.*)",
+      "dest": "/backend/src/main.py"
+    }
+  ]
+}

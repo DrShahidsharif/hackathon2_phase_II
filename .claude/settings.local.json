@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./node_modules/.bin/next dev)",
+      "Bash(powershell Remove-Item tmpclaude-*.cwd -ErrorAction SilentlyContinue)"
+    ]
+  }
+}

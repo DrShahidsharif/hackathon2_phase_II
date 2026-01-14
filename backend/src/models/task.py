@@ -36,11 +36,11 @@ class Task(TaskBaseWithoutUserId, table=True):
         description="ID of the user who owns this task"
     )
     created_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc),
+        default_factory=lambda: datetime.utcnow(),
         description="Timestamp when the task was created"
     )
     updated_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc),
+        default_factory=lambda: datetime.utcnow(),
         description="Timestamp when the task was last updated"
     )
 
